@@ -3,7 +3,7 @@ Tags: hostel, booking, availability, prices, reservations
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,11 @@ Every other request carries your API key and the plugin's version number.
 This service is provided by HostelMate: [customer agreement](https://hostelmate.co/customer-agreement), [privacy policy](https://hostelmate.co/privacy-policy).
 
 == Changelog ==
+= 1.2.0 =
+* Payments from your website now count toward what the booking has paid in HostelMate, and refunds bring it down again, so the booking shows the right amount still due.
+* The website's payment reference is now kept in the payment's description in HostelMate. Payments sent by earlier versions are still recognised, so none is sent twice, and they stay as they are.
+* Payments you send to HostelMate as POS are sent as before and don't count toward the paid amount, because HostelMate adds a card fee to POS payments. To have them counted, choose Credit Card or one of your payment accounts in Settings.
+
 = 1.1.1 =
 * Matching rooms: a HostelMate bed already picked for another website room or bed is greyed out, with the name of the row that has it. Beds of one website room are only offered in the HostelMate room its other beds use. Several website rooms can still share a HostelMate whole room.
 * If a save is refused, you stay on the matching step with your choices on screen, and a bed picked twice names every row that has it. Before, a refused save during setup could jump to step 3, without the table.
