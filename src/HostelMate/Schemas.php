@@ -361,8 +361,9 @@ final class Schemas {
 				return null;
 			}
 			$out[] = array(
-				'id'   => strtolower( $p['id'] ),
-				'name' => is_string( $p['name'] ?? null ) ? $p['name'] : '',
+				'id'          => strtolower( $p['id'] ),
+				'name'        => is_string( $p['name'] ?? null ) ? $p['name'] : '',
+				'description' => is_string( $p['description'] ?? null ) ? $p['description'] : '',
 			);
 		}
 		return $out;

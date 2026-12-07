@@ -176,6 +176,9 @@ final class Config {
 	public const HM_GUEST_NAME_MAX     = 200;      // Our own cap (HostelMate allows 500).
 	public const HM_GUEST_PHONE_MAX    = 50;
 	public const HM_PAYMENT_NAME_MAX   = 200;
+	public const HM_PAYMENT_DESC_MAX   = 2000;     // PAYMENT_DESCRIPTION_MAX_LENGTH.
+	public const HM_PAYMENT_KIND       = 'payment'; // Counts toward what the booking has paid (`kind`, Client API).
+	public const HM_POS_METHOD_KEY     = 'pos';     // "POS" as HostelMate compares method spellings (status_key).
 	public const HM_MAX_NIGHTS         = 400;
 	public const HM_NIGHT_MAX_MINOR    = 999999999;   // 9,999,999.99 a night (backend api/client/constants.py:90).
 	public const HM_PAYMENT_MAX_MINOR  = 9999999999;  // 99,999,999.99 a payment (PAYMENT_MAX_AMOUNT).

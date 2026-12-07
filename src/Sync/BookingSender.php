@@ -199,30 +199,52 @@ final class BookingSender {
 	}
 
 	/**
-	 * One payment, unless HostelMate already has it under our name (B4: a retry could otherwise save it twice).
+	 * One payment, unless HostelMate already has it under our reference (B4: a retry could otherwise save it
+	 * twice).
+	 *
+	 * Sent with kind "payment", so HostelMate counts it toward what the booking has paid. A payment's name is
+	 * then HostelMate's own, so our reference goes in the description. A HostelMate without `kind` ignores
+	 * the key and keeps the description, so the reference is found either way. Payments sent before carry
+	 * the reference as their name, so both are matched.
+	 *
+	 * A POS payment is sent as before, without `kind`: HostelMate adds a card-fee row to a POS payment sent
+	 * with it, and HostelMate would then hold more money than HBook.
 	 *
 	 * @param Sent                 $sent     The booking.
 	 * @param array<string, mixed> $data     Op data.
 	 * @param array<mixed>         $existing HostelMate's payments for this booking.
 	 */
 	private static function add_payment( array $sent, array $data, array $existing ): Result {
-		$name = self::str( $data, 'name' );
+		$ref = self::str( $data, 'name' );
 		foreach ( $existing as $p ) {
-			if ( is_array( $p ) && ( $p['name'] ?? '' ) === $name && is_string( $p['id'] ?? null ) ) {
+			if ( is_array( $p ) && is_string( $p['id'] ?? null ) && ( ( $p['name'] ?? '' ) === $ref || ( $p['description'] ?? '' ) === $ref ) ) {
 				return Result::ok( array( 'id' => $p['id'] ) );
 			}
 		}
 		$amount = self::int( $data, 'amount' );
-		return Client::create_payment(
-			array(
-				'bid'           => $sent['uuid'],
-				'amount'        => Money::to_decimal( $amount ),
-				'paymentMethod' => self::str( $data, 'method' ),
-				'type'          => self::str( $data, 'type' ),
-				'name'          => mb_substr( $name, 0, Config::HM_PAYMENT_NAME_MAX ),
-			),
-			self::key( $sent, 'payment', self::str( $data, 'ref' ), $amount )
+		$method = self::str( $data, 'method' );
+		$body   = array(
+			'bid'           => $sent['uuid'],
+			'amount'        => Money::to_decimal( $amount ),
+			'paymentMethod' => $method,
+			'type'          => self::str( $data, 'type' ),
 		);
+		if ( self::is_pos( $method ) ) {
+			$body['name'] = mb_substr( $ref, 0, Config::HM_PAYMENT_NAME_MAX );
+		} else {
+			$body['kind']        = Config::HM_PAYMENT_KIND;
+			$body['description'] = mb_substr( $ref, 0, Config::HM_PAYMENT_DESC_MAX );
+		}
+		return Client::create_payment( $body, self::key( $sent, 'payment', self::str( $data, 'ref' ), $amount ) );
+	}
+
+	/**
+	 * Whether HostelMate reads this method as POS: it ignores case, spaces, "-" and "_" (status_key).
+	 *
+	 * @param string $method Payment method.
+	 */
+	private static function is_pos( string $method ): bool {
+		return Config::HM_POS_METHOD_KEY === str_replace( array( ' ', '-', '_' ), '', strtolower( trim( $method ) ) );
 	}
 
 	/**

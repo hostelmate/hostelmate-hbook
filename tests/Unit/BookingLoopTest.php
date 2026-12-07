@@ -301,6 +301,55 @@ final class BookingLoopTest extends TestCase {
 		$this->assertCount( 1, \WpStub::$requests ); // Only the list, no POST.
 	}
 
+	public function test_a_payment_is_sent_as_kind_payment_with_our_reference_in_the_description(): void {
+		// HostelMate counts only kind "payment" toward what a booking has paid; its name is then HostelMate's own.
+		Secret::store( 'hmk_live_0123456789abcdefABCDEF' );
+		$booking = self::booking( array( 'payments' => array( array( 'ref' => '1', 'amount' => 100000, 'gateway' => 'stripe' ), array( 'ref' => '2', 'amount' => -20000, 'gateway' => 'stripe' ) ) ) );
+		$plan    = BookingPlanner::plan( $booking, self::sent_after_create(), self::target(), false, self::METHODS );
+		\WpStub::$queue = array( self::answer( 200, array() ), self::answer( 201, array( 'id' => self::PAY ) ), self::answer( 201, array( 'id' => '88888888-0000-4000-8000-000000000002' ) ) );
+		$r = BookingSender::send( 4662, self::sent_after_create(), $plan['ops'] );
+		$this->assertSame( BookingSender::DONE, $r['end'] );
+		$this->assertCount( 3, \WpStub::$requests ); // One list, two POSTs.
+		$income = json_decode( \WpStub::$requests[1]['args']['body'], true );
+		$refund = json_decode( \WpStub::$requests[2]['args']['body'], true );
+		$this->assertSame( array( 'bid' => self::UUID, 'amount' => '1000.00', 'paymentMethod' => 'Credit Card', 'type' => 'income', 'kind' => 'payment', 'description' => 'hbook:4662:p1' ), $income );
+		$this->assertSame( array( 'bid' => self::UUID, 'amount' => '200.00', 'paymentMethod' => 'Credit Card', 'type' => 'outgoing', 'kind' => 'payment', 'description' => 'hbook:4662:p2r' ), $refund );
+		$this->assertSame( self::PAY, $r['sent']['payments']['p1']['hm_id'] );
+	}
+
+	public function test_a_pos_payment_is_sent_as_before(): void {
+		// With kind, HostelMate adds a card-fee row to a POS payment: HostelMate would hold more than HBook.
+		Secret::store( 'hmk_live_0123456789abcdefABCDEF' );
+		foreach ( array( 'POS', 'pos', ' P-O_S ' ) as $method ) {
+			\WpStub::$requests = array();
+			$booking           = self::booking( array( 'payments' => array( array( 'ref' => '1', 'amount' => 100000, 'gateway' => 'other' ) ) ) );
+			$plan              = BookingPlanner::plan( $booking, self::sent_after_create(), self::target(), false, array( 'other' => $method ) + self::METHODS );
+			\WpStub::$queue    = array( self::answer( 200, array() ), self::answer( 201, array( 'id' => self::PAY ) ) );
+			BookingSender::send( 4662, self::sent_after_create(), $plan['ops'] );
+			$body = json_decode( \WpStub::$requests[1]['args']['body'], true );
+			$this->assertSame( array( 'bid' => self::UUID, 'amount' => '1000.00', 'paymentMethod' => $method, 'type' => 'income', 'name' => 'hbook:4662:p1' ), $body, $method );
+		}
+	}
+
+	public function test_a_payment_already_in_hostelmate_is_found_by_its_description(): void {
+		// Sent with kind (reference in the description), then a timeout: the retry must not save it twice.
+		Secret::store( 'hmk_live_0123456789abcdefABCDEF' );
+		$booking        = self::booking( array( 'payments' => array( array( 'ref' => '1', 'amount' => 100000, 'gateway' => 'stripe' ) ) ) );
+		$plan           = BookingPlanner::plan( $booking, self::sent_after_create(), self::target(), false, self::METHODS );
+		\WpStub::$queue = array( self::answer( 200, array( array( 'id' => self::PAY, 'name' => 'booking', 'description' => 'hbook:4662:p1' ) ) ) );
+		$r = BookingSender::send( 4662, self::sent_after_create(), $plan['ops'] );
+		$this->assertSame( BookingSender::DONE, $r['end'] );
+		$this->assertSame( self::PAY, $r['sent']['payments']['p1']['hm_id'] );
+		$this->assertCount( 1, \WpStub::$requests ); // Only the list, no POST.
+
+		// Another payment's reference is not a match.
+		\WpStub::$requests = array();
+		\WpStub::$queue    = array( self::answer( 200, array( array( 'id' => self::PAY, 'name' => 'booking', 'description' => 'hbook:4662:p11' ) ) ), self::answer( 201, array( 'id' => '88888888-0000-4000-8000-000000000002' ) ) );
+		$r = BookingSender::send( 4662, self::sent_after_create(), $plan['ops'] );
+		$this->assertCount( 2, \WpStub::$requests );
+		$this->assertSame( '88888888-0000-4000-8000-000000000002', $r['sent']['payments']['p1']['hm_id'] );
+	}
+
 	public function test_a_to_b_to_a_sends_three_different_keys(): void {
 		// Review finding 1: HostelMate replays an Idempotency-Key's answer for an hour. Confirmed → cancelled →
 		// confirmed must be three different keys, or the last change is replayed and never applied.
