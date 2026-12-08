@@ -358,13 +358,13 @@ final class BookingPlanner {
 	 */
 	private static function notes( array $booking, ?array $pair = null ): string {
 		/* translators: 1: HBook booking number, 2: number of guests */
-		$notes = sprintf( __( 'Website booking (HBook #%1$s) · %2$d guests', 'hostelmate-hbook' ), $booking['number'], $booking['guests'] );
+		$notes = sprintf( __( 'Website booking (HBook #%1$s) · %2$d guests', 'hostelmate-sync-for-hbook' ), $booking['number'], $booking['guests'] );
 		if ( null === $pair ) {
 			return $notes;
 		}
 		return $notes . ' · ' . sprintf( // HostelMate strips line breaks from notes (seen live 2026-11-25).
 			/* translators: 1: website currency, 2: total in it, 3: HostelMate currency, 4: total in it, 5: rate, 6: date of the rate */
-			__( 'Website price in %1$s: total %2$s %1$s = %4$s %3$s (1 %3$s = %5$s %1$s, HostelMate rate of %6$s)', 'hostelmate-hbook' ),
+			__( 'Website price in %1$s: total %2$s %1$s = %4$s %3$s (1 %3$s = %5$s %1$s, HostelMate rate of %6$s)', 'hostelmate-sync-for-hbook' ),
 			$pair['web'],
 			Money::to_decimal( $booking['total'] ),
 			$pair['hm'],

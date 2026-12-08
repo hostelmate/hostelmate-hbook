@@ -12,6 +12,7 @@ namespace HostelMate\HBook\Admin;
 
 use HostelMate\HBook\Config;
 use HostelMate\HBook\Core\Alerts;
+use HostelMate\HBook\Core\Db;
 use HostelMate\HBook\Messages;
 
 defined( 'ABSPATH' ) || exit;
@@ -21,9 +22,13 @@ final class Notices {
 	/** Cases listed under one notice before "and N more". */
 	private const SHOW_REFS = 30;
 
-	/** admin_notices: one line when red alerts are open (not on the plugin's own pages). */
+	/** admin_notices: the tables are missing (every page), or one line when red alerts are open (not on the plugin's own pages). */
 	public static function render(): void {
 		if ( ! current_user_can( Config::CAPABILITY ) ) {
+			return;
+		}
+		if ( ! Db::ready() ) {
+			echo '<div class="notice notice-error"><p>' . esc_html( Messages::text( Messages::DB_TABLES_MISSING ) ) . '</p></div>';
 			return;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only compares the page name.
@@ -36,8 +41,8 @@ final class Notices {
 			return;
 		}
 		/* translators: %d: number of open problems */
-		$text = sprintf( _n( 'HB-HostelMate: %d problem needs you.', 'HB-HostelMate: %d problems need you.', $red, 'hostelmate-hbook' ), $red );
-		echo '<div class="notice notice-error"><p>' . esc_html( $text ) . ' <a href="' . esc_url( View::page_url( Config::PAGE_OVERVIEW ) ) . '">' . esc_html__( 'Open HB-HostelMate', 'hostelmate-hbook' ) . '</a></p></div>';
+		$text = sprintf( _n( 'HostelMate Sync: %d problem needs you.', 'HostelMate Sync: %d problems need you.', $red, 'hostelmate-sync-for-hbook' ), $red );
+		echo '<div class="notice notice-error"><p>' . esc_html( $text ) . ' <a href="' . esc_url( View::page_url( Config::PAGE_OVERVIEW ) ) . '">' . esc_html__( 'Open HostelMate Sync', 'hostelmate-sync-for-hbook' ) . '</a></p></div>';
 	}
 
 	/**
@@ -59,11 +64,11 @@ final class Notices {
 			echo '</p>';
 			if ( count( $refs ) > 1 ) {
 				/* translators: %d: number of cases */
-				echo '<details><summary>' . esc_html( sprintf( _n( '%d case: show which', '%d cases: show which', count( $refs ), 'hostelmate-hbook' ), count( $refs ) ) ) . '</summary><p>';
+				echo '<details><summary>' . esc_html( sprintf( _n( '%d case: show which', '%d cases: show which', count( $refs ), 'hostelmate-sync-for-hbook' ), count( $refs ) ) ) . '</summary><p>';
 				echo esc_html( implode( ', ', array_slice( $refs, 0, self::SHOW_REFS ) ) );
 				if ( count( $refs ) > self::SHOW_REFS ) {
 					/* translators: %d: number of cases not listed */
-					echo ' ' . esc_html( sprintf( __( 'and %d more', 'hostelmate-hbook' ), count( $refs ) - self::SHOW_REFS ) );
+					echo ' ' . esc_html( sprintf( __( 'and %d more', 'hostelmate-sync-for-hbook' ), count( $refs ) - self::SHOW_REFS ) );
 				}
 				echo '</p></details>';
 			}

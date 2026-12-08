@@ -70,6 +70,17 @@ final class GuardSettingsAlertsTest extends TestCase {
 		$this->assertSame( 'Cash', Settings::payment_method( 'bank-transfer-plugin' ) );
 	}
 
+	public function test_alert_email_is_saved_only_in_the_form_wordpress_would_save_it(): void {
+		$this->assertSame( array(), Settings::update( array( 'alert_email' => "o'brien+alerts@example.co.uk" ) ) );
+		$this->assertSame( "o'brien+alerts@example.co.uk", Settings::all()['alert_email'] );
+		// Valid for PHP's filter, but sanitize_email() makes it a@127.0.0.1: refused, and the saved address stays.
+		$this->assertSame( array( Messages::SETTINGS_BAD_EMAIL ), Settings::update( array( 'alert_email' => 'a@[127.0.0.1]' ) ) );
+		$this->assertSame( "o'brien+alerts@example.co.uk", Settings::all()['alert_email'] );
+		// Empty still means "the site's admin email".
+		$this->assertSame( array(), Settings::update( array( 'alert_email' => '' ) ) );
+		$this->assertSame( 'owner@example.com', Settings::alert_email() );
+	}
+
 	public function test_mode_changes_only_to_known_modes(): void {
 		Settings::set_mode( Config::MODE_LIVE );
 		$this->assertSame( Config::MODE_LIVE, Settings::mode() );

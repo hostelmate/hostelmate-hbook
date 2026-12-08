@@ -44,17 +44,17 @@ final class CurrencyView {
 		$web = Options::currency();
 		echo '<div class="notice notice-info inline">';
 		/* translators: 1: HostelMate currency, 2: website currency */
-		echo '<p>' . esc_html( sprintf( __( 'HostelMate uses %1$s and your website uses %2$s. The plugin can convert between them at HostelMate\'s daily exchange rate:', 'hostelmate-hbook' ), $hm, $web ) ) . '</p>';
+		echo '<p>' . esc_html( sprintf( __( 'HostelMate uses %1$s and your website uses %2$s. The plugin can convert between them at HostelMate\'s daily exchange rate:', 'hostelmate-sync-for-hbook' ), $hm, $web ) ) . '</p>';
 		echo '<ul class="ul-disc">';
 		/* translators: 1: HostelMate currency, 2: website currency */
-		echo '<li>' . esc_html( sprintf( __( 'HostelMate\'s prices in %1$s are shown on your website in %2$s.', 'hostelmate-hbook' ), $hm, $web ) ) . '</li>';
+		echo '<li>' . esc_html( sprintf( __( 'HostelMate\'s prices in %1$s are shown on your website in %2$s.', 'hostelmate-sync-for-hbook' ), $hm, $web ) ) . '</li>';
 		/* translators: 1: HostelMate currency, 2: website currency */
-		echo '<li>' . esc_html( sprintf( __( 'Website bookings and payments are sent to HostelMate in %1$s. The booking\'s note keeps the amount in %2$s and the rate used.', 'hostelmate-hbook' ), $hm, $web ) ) . '</li>';
-		echo '<li>' . esc_html__( 'The rate is checked once a day. Small moves (under 1%) are ignored, so prices don\'t shift every day; a move over 10% waits for your OK.', 'hostelmate-hbook' ) . '</li>';
+		echo '<li>' . esc_html( sprintf( __( 'Website bookings and payments are sent to HostelMate in %1$s. The booking\'s note keeps the amount in %2$s and the rate used.', 'hostelmate-sync-for-hbook' ), $hm, $web ) ) . '</li>';
+		echo '<li>' . esc_html__( 'The rate is checked once a day. Small moves (under 1%) are ignored, so prices don\'t shift every day; a move over 10% waits for your OK.', 'hostelmate-sync-for-hbook' ) . '</li>';
 		echo '</ul>';
-		echo '<p>' . esc_html__( 'You see today\'s rate and the converted prices in the check before anything is changed. You can stop converting at any time in Settings.', 'hostelmate-hbook' ) . '</p>';
+		echo '<p>' . esc_html__( 'You see today\'s rate and the converted prices in the check before anything is changed. You can stop converting at any time in Settings.', 'hostelmate-sync-for-hbook' ) . '</p>';
 		View::form_open( Config::ACTION_FX_AGREE );
-		View::form_close( __( 'Convert currencies', 'hostelmate-hbook' ) );
+		View::form_close( __( 'Convert currencies', 'hostelmate-sync-for-hbook' ) );
 		echo '</div>';
 	}
 
@@ -71,7 +71,7 @@ final class CurrencyView {
 		echo '<p>' . esc_html(
 			sprintf(
 				/* translators: 1: HostelMate currency, 2: website currency, 3: rate, 4: date of HostelMate's rate */
-				__( 'Prices and bookings are converted: 1 %1$s = %3$s %2$s (HostelMate\'s rate of %4$s).', 'hostelmate-hbook' ),
+				__( 'Prices and bookings are converted: 1 %1$s = %3$s %2$s (HostelMate\'s rate of %4$s).', 'hostelmate-sync-for-hbook' ),
 				$pair['hm'],
 				$pair['web'],
 				Fx::shown_rate( $pair ),
@@ -91,11 +91,11 @@ final class CurrencyView {
 			return;
 		}
 		echo '<div class="notice notice-warning inline">';
-		echo '<h2>' . esc_html__( 'A new exchange rate is waiting for you', 'hostelmate-hbook' ) . '</h2>';
+		echo '<h2>' . esc_html__( 'A new exchange rate is waiting for you', 'hostelmate-sync-for-hbook' ) . '</h2>';
 		echo '<p>' . esc_html(
 			sprintf(
 				/* translators: 1: HostelMate currency, 2: rate in use, 3: website currency, 4: new rate, 5: change in percent */
-				__( 'HostelMate\'s rate moved from 1 %1$s = %2$s %3$s to %4$s %3$s (%5$s). Your website keeps the old rate until you choose. Using the new one changes every converted price at once.', 'hostelmate-hbook' ),
+				__( 'HostelMate\'s rate moved from 1 %1$s = %2$s %3$s to %4$s %3$s (%5$s). Your website keeps the old rate until you choose. Using the new one changes every converted price at once.', 'hostelmate-sync-for-hbook' ),
 				$stored['hm'],
 				Fx::shown_rate( $stored['in_use'] ),
 				$stored['web'],
@@ -105,9 +105,9 @@ final class CurrencyView {
 		) . '</p>';
 		echo '<div>';
 		View::form_open( Config::ACTION_FX_USE_HELD );
-		View::form_close( __( 'Use the new rate', 'hostelmate-hbook' ) );
+		View::form_close( __( 'Use the new rate', 'hostelmate-sync-for-hbook' ) );
 		View::form_open( Config::ACTION_FX_KEEP_HELD );
-		View::form_close( __( 'Keep the old one', 'hostelmate-hbook' ), 'button-secondary' );
+		View::form_close( __( 'Keep the old one', 'hostelmate-sync-for-hbook' ), 'button-secondary' );
 		echo '</div></div>';
 	}
 
@@ -116,7 +116,7 @@ final class CurrencyView {
 		if ( ! self::needed() ) {
 			return;
 		}
-		echo '<h2>' . esc_html__( 'Currency', 'hostelmate-hbook' ) . '</h2>';
+		echo '<h2>' . esc_html__( 'Currency', 'hostelmate-sync-for-hbook' ) . '</h2>';
 		if ( ! self::agreed() ) {
 			echo '<p>' . esc_html( Messages::text( Messages::SYNC_CURRENCY ) ) . '</p>';
 			self::offer();
@@ -126,13 +126,13 @@ final class CurrencyView {
 		$stored = Fx::stored();
 		if ( null !== $stored && $stored['last_try'] > 0 ) {
 			/* translators: %s: date and time */
-			echo '<p class="description">' . esc_html( sprintf( __( 'Last asked HostelMate for the rate: %s', 'hostelmate-hbook' ), (string) wp_date( 'Y-m-d H:i', $stored['last_try'] ) ) ) . '</p>';
+			echo '<p class="description">' . esc_html( sprintf( __( 'Last asked HostelMate for the rate: %s', 'hostelmate-sync-for-hbook' ), (string) wp_date( 'Y-m-d H:i', $stored['last_try'] ) ) ) . '</p>';
 		}
-		echo '<details><summary>' . esc_html__( 'Stop converting', 'hostelmate-hbook' ) . '</summary>';
+		echo '<details><summary>' . esc_html__( 'Stop converting', 'hostelmate-sync-for-hbook' ) . '</summary>';
 		echo '<p>' . esc_html( Messages::text( Messages::FX_STOPPED ) ) . '</p>';
 		View::form_open( Config::ACTION_FX_STOP );
-		echo '<p><label><input name="confirm" type="checkbox" value="1" required> ' . esc_html__( 'Yes, stop converting currencies.', 'hostelmate-hbook' ) . '</label></p>';
-		View::form_close( __( 'Stop converting', 'hostelmate-hbook' ), 'button-link-delete' );
+		echo '<p><label><input name="confirm" type="checkbox" value="1" required> ' . esc_html__( 'Yes, stop converting currencies.', 'hostelmate-sync-for-hbook' ) . '</label></p>';
+		View::form_close( __( 'Stop converting', 'hostelmate-sync-for-hbook' ), 'button-link-delete' );
 		echo '</details>';
 	}
 
@@ -154,9 +154,9 @@ final class CurrencyView {
 				'required' => false,
 				'text'     => $ok
 					/* translators: 1: HostelMate currency, 2: website currency */
-					? sprintf( __( 'HostelMate\'s %1$s and your website\'s %2$s are converted at HostelMate\'s daily rate.', 'hostelmate-hbook' ), $hm, $web )
+					? sprintf( __( 'HostelMate\'s %1$s and your website\'s %2$s are converted at HostelMate\'s daily rate.', 'hostelmate-sync-for-hbook' ), $hm, $web )
 					/* translators: 1: HostelMate currency, 2: website currency */
-					: sprintf( __( 'HostelMate uses %1$s and your website %2$s, and they aren\'t converted (step 3). Until they are, nothing is kept in step and website bookings wait.', 'hostelmate-hbook' ), $hm, $web ),
+					: sprintf( __( 'HostelMate uses %1$s and your website %2$s, and they aren\'t converted (step 3). Until they are, nothing is kept in step and website bookings wait.', 'hostelmate-sync-for-hbook' ), $hm, $web ),
 			),
 		);
 	}

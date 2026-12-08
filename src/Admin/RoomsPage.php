@@ -23,11 +23,11 @@ final class RoomsPage {
 	public static function render(): void {
 		View::guard_page();
 		echo '<div class="wrap">';
-		View::heading( __( 'Rooms', 'hostelmate-hbook' ) );
+		View::heading( __( 'Rooms', 'hostelmate-sync-for-hbook' ) );
 		View::action_notices();
 		echo '<div>';
-		echo '<p>' . esc_html__( 'Each room and bed of your website points to the same room or bed in HostelMate.', 'hostelmate-hbook' ) . '</p>';
-		self::matching( __( 'Save rooms', 'hostelmate-hbook' ) );
+		echo '<p>' . esc_html__( 'Each room and bed of your website points to the same room or bed in HostelMate.', 'hostelmate-sync-for-hbook' ) . '</p>';
+		self::matching( __( 'Save rooms', 'hostelmate-sync-for-hbook' ) );
 		echo '</div></div>';
 	}
 
@@ -62,24 +62,24 @@ final class RoomsPage {
 			}
 		}
 		/* translators: 1: matched, 2: all */
-		echo '<p><strong>' . esc_html( sprintf( __( '%1$d of %2$d matched', 'hostelmate-hbook' ), $matched, $total ) ) . '</strong>';
+		echo '<p><strong>' . esc_html( sprintf( __( '%1$d of %2$d matched', 'hostelmate-sync-for-hbook' ), $matched, $total ) ) . '</strong>';
 		if ( $suggested ) {
-			echo ' · ' . esc_html__( 'suggested from the names, not saved yet', 'hostelmate-hbook' );
+			echo ' · ' . esc_html__( 'suggested from the names, not saved yet', 'hostelmate-sync-for-hbook' );
 		} elseif ( null !== $refused ) {
-			echo ' · ' . esc_html__( 'your choices, not saved yet', 'hostelmate-hbook' );
+			echo ' · ' . esc_html__( 'your choices, not saved yet', 'hostelmate-sync-for-hbook' );
 		}
 		echo '</p>';
-		echo '<p>' . esc_html__( 'Each HostelMate bed can be picked for one website room or bed only, and all beds of one website room go to the same HostelMate room. A choice that would break this is greyed out: to free a HostelMate bed, set the row that has it to "Not in HostelMate".', 'hostelmate-hbook' ) . '</p>';
+		echo '<p>' . esc_html__( 'Each HostelMate bed can be picked for one website room or bed only, and all beds of one website room go to the same HostelMate room. A choice that would break this is greyed out: to free a HostelMate bed, set the row that has it to "Not in HostelMate".', 'hostelmate-sync-for-hbook' ) . '</p>';
 
 		// The script (assets/rooms.js) greys out choices the save would refuse, and says why; without it, the save still refuses them.
 		wp_enqueue_script( 'hostelmate-hbook-rooms', plugins_url( 'assets/rooms.js', HOSTELMATE_HBOOK_FILE ), array(), Config::VERSION, true );
 		View::form_open( Config::ACTION_SAVE_MAPPING );
 		/* translators: %s: website rooms or beds, for example "Garden, Dorm · 2" */
-		$used_by = __( 'used by %s', 'hostelmate-hbook' );
+		$used_by = __( 'used by %s', 'hostelmate-sync-for-hbook' );
 		/* translators: %s: website rooms or beds */
-		$also  = __( 'Also picked for %s. Each HostelMate bed can be picked once.', 'hostelmate-hbook' );
-		$split = __( 'The other beds of this website room are matched to a different HostelMate room. All beds of one website room go to the same HostelMate room.', 'hostelmate-hbook' );
-		echo '<table class="widefat striped" id="hm-map" data-used-by="' . esc_attr( $used_by ) . '" data-also="' . esc_attr( $also ) . '" data-split="' . esc_attr( $split ) . '"><thead><tr><th scope="col">' . esc_html__( 'On your website (HBook)', 'hostelmate-hbook' ) . '</th><th scope="col">' . esc_html__( 'In HostelMate', 'hostelmate-hbook' ) . '</th></tr></thead><tbody>';
+		$also  = __( 'Also picked for %s. Each HostelMate bed can be picked once.', 'hostelmate-sync-for-hbook' );
+		$split = __( 'The other beds of this website room are matched to a different HostelMate room. All beds of one website room go to the same HostelMate room.', 'hostelmate-sync-for-hbook' );
+		echo '<table class="widefat striped" id="hm-map" data-used-by="' . esc_attr( $used_by ) . '" data-also="' . esc_attr( $also ) . '" data-split="' . esc_attr( $split ) . '"><thead><tr><th scope="col">' . esc_html__( 'On your website (HBook)', 'hostelmate-sync-for-hbook' ) . '</th><th scope="col">' . esc_html__( 'In HostelMate', 'hostelmate-sync-for-hbook' ) . '</th></tr></thead><tbody>';
 		$groups = self::options( $property );
 		foreach ( $units as $accom ) {
 			foreach ( $accom['units'] as $num ) {
@@ -88,7 +88,7 @@ final class RoomsPage {
 				$value = $chosen[ $key ] ?? '';
 				echo '<tr><td><label for="hm-map-' . esc_attr( $key ) . '"><strong>' . esc_html( $label ) . '</strong></label></td><td>';
 				echo '<select id="hm-map-' . esc_attr( $key ) . '" name="mapping[' . esc_attr( $key ) . ']" data-accom="' . esc_attr( (string) $accom['id'] ) . '" data-label="' . esc_attr( $label ) . '" aria-describedby="hm-map-note-' . esc_attr( $key ) . '">';
-				echo '<option value="">' . esc_html__( 'Not in HostelMate (keep HBook\'s own prices)', 'hostelmate-hbook' ) . '</option>';
+				echo '<option value="">' . esc_html__( 'Not in HostelMate (keep HBook\'s own prices)', 'hostelmate-sync-for-hbook' ) . '</option>';
 				foreach ( $groups as $room => $options ) {
 					echo '<optgroup label="' . esc_attr( $room ) . '">';
 					foreach ( $options as $option => $text ) {
@@ -102,10 +102,10 @@ final class RoomsPage {
 		echo '</tbody></table>';
 		View::form_close( $button, 'button-hero' );
 
-		echo '<details><summary>' . esc_html__( 'A room is missing from the HostelMate list?', 'hostelmate-hbook' ) . '</summary>';
-		echo '<p>' . esc_html__( 'Add it in HostelMate first, then read the rooms again here.', 'hostelmate-hbook' ) . '</p>';
+		echo '<details><summary>' . esc_html__( 'A room is missing from the HostelMate list?', 'hostelmate-sync-for-hbook' ) . '</summary>';
+		echo '<p>' . esc_html__( 'Add it in HostelMate first, then read the rooms again here.', 'hostelmate-sync-for-hbook' ) . '</p>';
 		View::form_open( Config::ACTION_REFRESH_ROOMS );
-		View::form_close( __( 'Read rooms from HostelMate again', 'hostelmate-hbook' ), 'button-secondary' );
+		View::form_close( __( 'Read rooms from HostelMate again', 'hostelmate-sync-for-hbook' ), 'button-secondary' );
 		echo '</details>';
 	}
 
@@ -120,11 +120,11 @@ final class RoomsPage {
 		foreach ( (array) $property['rooms'] as $room ) {
 			$group = (string) $room['name'];
 			if ( 'hybrid' === $room['sell_mode'] ) {
-				$out[ $group ][ $room['id'] . '|' ] = $room['name'] . ' · ' . __( 'whole room', 'hostelmate-hbook' );
+				$out[ $group ][ $room['id'] . '|' ] = $room['name'] . ' · ' . __( 'whole room', 'hostelmate-sync-for-hbook' );
 				continue;
 			}
 			foreach ( (array) $room['beds'] as $bed ) {
-				$out[ $group ][ $room['id'] . '|' . $bed['id'] ] = $room['name'] . ' · ' . ( '' !== $bed['name'] ? $bed['name'] : __( 'unnamed bed', 'hostelmate-hbook' ) );
+				$out[ $group ][ $room['id'] . '|' . $bed['id'] ] = $room['name'] . ' · ' . ( '' !== $bed['name'] ? $bed['name'] : __( 'unnamed bed', 'hostelmate-sync-for-hbook' ) );
 			}
 		}
 		return $out;
@@ -146,7 +146,7 @@ final class RoomsPage {
 			foreach ( (array) ( $property['rooms'] ?? array() ) as $room ) {
 				foreach ( (array) ( $room['beds'] ?? array() ) as $b ) {
 					if ( ( $b['id'] ?? '' ) === $shared['bed'] ) {
-						$bed = $room['name'] . ' · ' . ( '' !== $b['name'] ? $b['name'] : __( 'unnamed bed', 'hostelmate-hbook' ) );
+						$bed = $room['name'] . ' · ' . ( '' !== $b['name'] ? $b['name'] : __( 'unnamed bed', 'hostelmate-sync-for-hbook' ) );
 					}
 				}
 			}
@@ -156,13 +156,13 @@ final class RoomsPage {
 			$accom = $units[ (int) $m[1] ] ?? null;
 			if ( null === $accom ) {
 				/* translators: %d: HBook room id */
-				return sprintf( __( 'HBook room #%d, deleted', 'hostelmate-hbook' ), (int) $m[1] );
+				return sprintf( __( 'HBook room #%d, deleted', 'hostelmate-sync-for-hbook' ), (int) $m[1] );
 			}
 			return $accom['name'] . ( count( $accom['units'] ) > 1 ? ' · ' . $m[2] : '' );
 		}
 		if ( 1 === preg_match( '/^\d+$/', $ref ) ) {
 			/* translators: %d: HBook room id */
-			return $units[ (int) $ref ]['name'] ?? sprintf( __( 'HBook room #%d, deleted', 'hostelmate-hbook' ), (int) $ref );
+			return $units[ (int) $ref ]['name'] ?? sprintf( __( 'HBook room #%d, deleted', 'hostelmate-sync-for-hbook' ), (int) $ref );
 		}
 		foreach ( (array) ( $property['rooms'] ?? array() ) as $room ) {
 			if ( ( $room['id'] ?? '' ) === $ref ) {
@@ -176,9 +176,9 @@ final class RoomsPage {
 				$names[] = isset( $units[ $u['accom'] ] ) ? $units[ $u['accom'] ]['name'] . ( count( $units[ $u['accom'] ]['units'] ) > 1 ? ' · ' . $u['num'] : '' ) : '#' . $u['accom'];
 			}
 			/* translators: %s: website room names */
-			return sprintf( __( 'matched to %s', 'hostelmate-hbook' ), implode( ', ', array_unique( $names ) ) );
+			return sprintf( __( 'matched to %s', 'hostelmate-sync-for-hbook' ), implode( ', ', array_unique( $names ) ) );
 		}
-		return \HostelMate\HBook\Core\Validate::is_uuid( $ref ) ? __( 'a HostelMate room that no longer exists', 'hostelmate-hbook' ) : $ref;
+		return \HostelMate\HBook\Core\Validate::is_uuid( $ref ) ? __( 'a HostelMate room that no longer exists', 'hostelmate-sync-for-hbook' ) : $ref;
 	}
 
 	/**

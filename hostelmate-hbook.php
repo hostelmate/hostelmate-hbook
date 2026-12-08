@@ -1,16 +1,15 @@
 <?php
 /**
- * Plugin Name:       HB-HostelMate
+ * Plugin Name:       HostelMate Sync for HBook
  * Description:       Keeps HBook's prices and availability in step with HostelMate, and sends website bookings to HostelMate.
- * Version:           1.2.0
+ * Version:           1.2.1
  * Requires at least: 6.5
  * Requires PHP:      8.2
  * Author:            HostelMate
  * Author URI:        https://hostelmate.co
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       hostelmate-hbook
- * Domain Path:       /languages
+ * Text Domain:       hostelmate-sync-for-hbook
  *
  * @package HostelMate\HBook
  */

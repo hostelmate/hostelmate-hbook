@@ -18,6 +18,9 @@ defined( 'ABSPATH' ) || exit;
 
 final class ActionRouter {
 
+	/** Form fields that arrive as lists (name[key]=value); every other field is one line of text. */
+	private const LIST_FIELDS = array( 'payment_methods', 'mapping' );
+
 	/**
 	 * Action → [handler, fields it may read, page to return to]. The single list.
 	 *
@@ -50,26 +53,30 @@ final class ActionRouter {
 	public static function handle(): void {
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
 		if ( 'POST' !== $method ) {
-			wp_die( esc_html__( 'This action only accepts a form submission.', 'hostelmate-hbook' ), '', array( 'response' => 405 ) );
+			wp_die( esc_html__( 'This action only accepts a form submission.', 'hostelmate-sync-for-hbook' ), '', array( 'response' => 405 ) );
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- the name only picks which nonce to verify, just below.
 		$action = isset( $_POST['hm_action'] ) ? sanitize_key( wp_unslash( $_POST['hm_action'] ) ) : '';
 		$routes = self::routes();
 		if ( ! isset( $routes[ $action ] ) ) {
-			wp_die( esc_html__( 'Unknown action.', 'hostelmate-hbook' ), '', array( 'response' => 400 ) );
+			wp_die( esc_html__( 'Unknown action.', 'hostelmate-sync-for-hbook' ), '', array( 'response' => 400 ) );
 		}
 		check_admin_referer( Config::NONCE_PREFIX . $action );
 		if ( ! current_user_can( Config::CAPABILITY ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'hostelmate-hbook' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'hostelmate-sync-for-hbook' ), '', array( 'response' => 403 ) );
 		}
 
 		list( $handler, $fields, $page ) = $routes[ $action ];
 		$input                           = array();
 		foreach ( $fields as $field ) {
-			if ( isset( $_POST[ $field ] ) ) {
-				// Raw (unslashed) values: each handler checks its own fields with Core\Validate.
-				$input[ $field ] = wp_unslash( $_POST[ $field ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			if ( ! isset( $_POST[ $field ] ) ) {
+				continue;
 			}
+			// Sanitised as it is read: plain text, or plain text in every value of a list field
+			// (an array sent for a text field becomes ''). Each handler then checks its own fields with Core\Validate.
+			$input[ $field ] = in_array( $field, self::LIST_FIELDS, true )
+				? map_deep( wp_unslash( $_POST[ $field ] ), 'sanitize_text_field' )
+				: sanitize_text_field( wp_unslash( $_POST[ $field ] ) );
 		}
 
 		$codes = $handler( $input );

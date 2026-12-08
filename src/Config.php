@@ -14,10 +14,10 @@ defined( 'ABSPATH' ) || exit;
 
 final class Config {
 
-	public const SLUG        = 'hostelmate-hbook';
-	public const MENU_SLUG   = 'hostelmate-hbook';
-	public const VERSION     = '1.2.0';
-	public const TEXT_DOMAIN = 'hostelmate-hbook';
+	public const SLUG        = 'hostelmate-sync-for-hbook';
+	public const MENU_SLUG   = 'hostelmate-hbook'; // Admin page slugs keep the old name: links in alert emails already sent use them.
+	public const VERSION     = '1.2.1';
+	public const TEXT_DOMAIN = 'hostelmate-sync-for-hbook';
 
 	/** Who may see and use the plugin's screens and actions. */
 	public const CAPABILITY = 'manage_options';
@@ -25,8 +25,11 @@ final class Config {
 	public const MIN_PHP = '8.2';
 	public const MIN_WP  = '6.5';
 
-	/** Version of the plugin's own tables; raise it when Db::tables() changes. */
+	/** Version of the plugin's own tables; raise it when Db::schema() changes. */
 	public const DB_VERSION = 2; // 2: hostelmate_bookings.failing_since.
+
+	/** After a failed table install, the next try waits this long (seconds). */
+	public const DB_RETRY_EVERY = 300;
 
 	// Options. Only SETTINGS is autoloaded.
 	public const OPT_SETTINGS = 'hostelmate_hbook_settings';
@@ -202,7 +205,7 @@ final class Config {
 	/**
 	 * Absolute path of a file inside the plugin.
 	 *
-	 * @param string $relative Path relative to the plugin folder, e.g. "languages".
+	 * @param string $relative Path relative to the plugin folder, e.g. "assets/rooms.js".
 	 */
 	public static function path( string $relative = '' ): string {
 		return dirname( HOSTELMATE_HBOOK_FILE ) . ( '' === $relative ? '' : '/' . ltrim( $relative, '/' ) );

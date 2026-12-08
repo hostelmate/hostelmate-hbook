@@ -17,18 +17,21 @@ defined( 'ABSPATH' ) || exit;
 final class Lifecycle {
 
 	/**
-	 * Refuses politely when the site can't run the plugin; otherwise creates the tables.
+	 * Refuses politely when the site can't run the plugin or its tables can't be created;
+	 * otherwise the tables now exist.
 	 *
 	 * @param bool $network_wide True when activated for a whole multisite network.
 	 */
 	public static function activate( bool $network_wide = false ): void {
 		$problems = self::requirements( $network_wide );
+		if ( array() === $problems && ! Db::install() ) {
+			$problems = array( Messages::DB_TABLES_MISSING );
+		}
 		if ( array() !== $problems ) {
 			deactivate_plugins( plugin_basename( HOSTELMATE_HBOOK_FILE ) );
 			$text = implode( ' ', array_map( array( Messages::class, 'text' ), $problems ) );
 			wp_die( esc_html( $text ), '', array( 'back_link' => true ) );
 		}
-		Db::install();
 	}
 
 	/** Stops every scheduled run. Data stays until the plugin is deleted. */

@@ -104,7 +104,7 @@ final class Settings {
 	/**
 	 * Saves the editable settings from the Settings screen (mode is not editable here).
 	 *
-	 * @param array<string, mixed> $input Already unslashed form values.
+	 * @param array<string, mixed> $input Form values, already unslashed and sanitised (ActionRouter::handle).
 	 * @return list<string> Message codes for the fields that were refused (the rest is saved).
 	 */
 	public static function update( array $input ): array {
@@ -112,7 +112,8 @@ final class Settings {
 		$current = self::all();
 
 		$email = isset( $input['alert_email'] ) && is_string( $input['alert_email'] ) ? trim( $input['alert_email'] ) : '';
-		if ( '' === $email || Validate::is_email( $email ) ) {
+		// An address that sanitize_email() would change is refused, never saved in a changed form.
+		if ( '' === $email || ( Validate::is_email( $email ) && sanitize_email( $email ) === $email ) ) {
 			$current['alert_email'] = $email;
 		} else {
 			$errors[] = Messages::SETTINGS_BAD_EMAIL;

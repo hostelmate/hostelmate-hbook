@@ -114,7 +114,7 @@ final class Summary {
 				if ( isset( $ctx['accom_room'][ $accom ] ) ) {
 					$stopped[] = array(
 						'room'   => self::name( $ctx, (int) $accom ),
-						'kind'   => $rate['nights'] > 1 ? sprintf( /* translators: %d: nights */ __( '%d nights', 'hostelmate-hbook' ), $rate['nights'] ) : __( 'with conditions', 'hostelmate-hbook' ),
+						'kind'   => $rate['nights'] > 1 ? sprintf( /* translators: %d: nights */ __( '%d nights', 'hostelmate-sync-for-hbook' ), $rate['nights'] ) : __( 'with conditions', 'hostelmate-sync-for-hbook' ),
 						'amount' => $rate['amount'],
 					);
 				}

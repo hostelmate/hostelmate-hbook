@@ -29,7 +29,7 @@ final class View {
 	/** Stops the page for anyone without the plugin's capability. */
 	public static function guard_page(): void {
 		if ( ! current_user_can( Config::CAPABILITY ) ) {
-			wp_die( esc_html__( 'You are not allowed to open this page.', 'hostelmate-hbook' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You are not allowed to open this page.', 'hostelmate-sync-for-hbook' ), '', array( 'response' => 403 ) );
 		}
 	}
 
@@ -105,7 +105,7 @@ final class View {
 			echo '<h3>' . esc_html( $title ) . '</h3>';
 		}
 		if ( array() === $rows ) {
-			echo '<p class="description">' . esc_html__( 'None.', 'hostelmate-hbook' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'None.', 'hostelmate-sync-for-hbook' ) . '</p>';
 			return;
 		}
 		echo '<table class="widefat striped"><thead><tr>';

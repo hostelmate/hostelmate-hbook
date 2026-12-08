@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<ruleset name="HostelMate for HBook">
+<ruleset name="HostelMate Sync for HBook">
 	<description>WordPress-Extra plus the WordPress security sniffs. Zero warnings to merge.</description>
 	<config name="installed_paths" value="tools/vendor/wpcs,tools/vendor/phpcsutils,tools/vendor/phpcsextra"/>
 	<config name="minimum_wp_version" value="6.5"/>
@@ -19,7 +19,7 @@
 	<rule ref="WordPress.DB.PreparedSQL"/>
 	<rule ref="WordPress.DB.PreparedSQLPlaceholders"/>
 	<rule ref="WordPress.WP.I18n">
-		<properties><property name="text_domain" type="array"><element value="hostelmate-hbook"/></property></properties>
+		<properties><property name="text_domain" type="array"><element value="hostelmate-sync-for-hbook"/></property></properties>
 	</rule>
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties><property name="prefixes" type="array"><element value="hostelmate_hbook"/><element value="HostelMate\HBook"/></property></properties>

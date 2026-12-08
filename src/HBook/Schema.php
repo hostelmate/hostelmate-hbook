@@ -65,6 +65,14 @@ final class Schema {
 		return class_exists( 'HBook', false );
 	}
 
+	/** True when the HBook plugin is installed, switched on or not. Reads every plugin's header: admin pages only. */
+	public static function is_installed(): bool {
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php'; // @phpstan-ignore requireOnce.fileNotFound (WordPress core file)
+		}
+		return in_array( 'HBook', array_column( get_plugins(), 'Name' ), true );
+	}
+
 	/** HBook's version as it reports it ('' when HBook isn't installed). */
 	public static function version(): string {
 		$v = get_option( 'hbook_version', '' );

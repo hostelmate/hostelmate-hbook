@@ -117,15 +117,15 @@ final class Setup {
 	 */
 	private static function step_bar( array $finished, string $shown ): void {
 		$labels  = array(
-			self::CONNECT => __( 'Connect', 'hostelmate-hbook' ),
-			self::ROOMS   => __( 'Match rooms', 'hostelmate-hbook' ),
-			self::CHECK   => __( 'Check', 'hostelmate-hbook' ),
-			self::LIVE    => __( 'Go live', 'hostelmate-hbook' ),
+			self::CONNECT => __( 'Connect', 'hostelmate-sync-for-hbook' ),
+			self::ROOMS   => __( 'Match rooms', 'hostelmate-sync-for-hbook' ),
+			self::CHECK   => __( 'Check', 'hostelmate-sync-for-hbook' ),
+			self::LIVE    => __( 'Go live', 'hostelmate-sync-for-hbook' ),
 		);
 		$current = self::current( $finished );
-		echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Setup steps', 'hostelmate-hbook' ) . '">';
+		echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Setup steps', 'hostelmate-sync-for-hbook' ) . '">';
 		foreach ( self::STEPS as $i => $step ) {
-			$text = esc_html( ( $i + 1 ) . '. ' . $labels[ $step ] ) . ( $finished[ $step ] ? ' <span class="dashicons dashicons-yes" aria-label="' . esc_attr__( 'done', 'hostelmate-hbook' ) . '"></span>' : '' );
+			$text = esc_html( ( $i + 1 ) . '. ' . $labels[ $step ] ) . ( $finished[ $step ] ? ' <span class="dashicons dashicons-yes" aria-label="' . esc_attr__( 'done', 'hostelmate-sync-for-hbook' ) . '"></span>' : '' );
 			if ( $step === $shown ) {
 				echo '<span class="nav-tab nav-tab-active" aria-current="step">' . $text . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_html() and esc_attr__() above.
 			} elseif ( array_search( $step, self::STEPS, true ) <= array_search( $current, self::STEPS, true ) ) {
@@ -145,42 +145,42 @@ final class Setup {
 	private static function connect( ?array $property ): void {
 		echo '<div>';
 		if ( null === $property || ! Secret::has() ) {
-			echo '<h2>' . esc_html__( 'Connect your website to HostelMate', 'hostelmate-hbook' ) . '</h2>';
-			echo '<p>' . esc_html__( 'Paste your HostelMate API key below. In HostelMate, you find it under User Management → API Access.', 'hostelmate-hbook' ) . '</p>';
+			echo '<h2>' . esc_html__( 'Connect your website to HostelMate', 'hostelmate-sync-for-hbook' ) . '</h2>';
+			echo '<p>' . esc_html__( 'Paste your HostelMate API key below. In HostelMate, you find it under User Management → API Access.', 'hostelmate-sync-for-hbook' ) . '</p>';
 			self::key_form();
-			echo '<p class="description">' . esc_html__( 'Nothing on your website changes until the last step. The key is checked with HostelMate, then saved encrypted.', 'hostelmate-hbook' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'Nothing on your website changes until the last step. The key is checked with HostelMate, then saved encrypted.', 'hostelmate-sync-for-hbook' ) . '</p>';
 			echo '</div>';
 			return;
 		}
-		echo '<h2>' . esc_html__( 'Connected', 'hostelmate-hbook' ) . '</h2>';
+		echo '<h2>' . esc_html__( 'Connected', 'hostelmate-sync-for-hbook' ) . '</h2>';
 		$rooms = is_array( $property['rooms'] ?? null ) ? $property['rooms'] : array();
 		/* translators: 1: property name, 2: number of rooms */
-		echo '<p>' . esc_html( sprintf( __( 'This website is connected to %1$s in HostelMate (%2$d rooms).', 'hostelmate-hbook' ), (string) ( $property['name'] ?? '' ), count( $rooms ) ) ) . '</p>';
+		echo '<p>' . esc_html( sprintf( __( 'This website is connected to %1$s in HostelMate (%2$d rooms).', 'hostelmate-sync-for-hbook' ), (string) ( $property['name'] ?? '' ), count( $rooms ) ) ) . '</p>';
 		echo '<div>';
-		View::link_button( View::page_url( Config::PAGE_OVERVIEW, array( 'step' => self::ROOMS ) ), __( 'Next: match rooms', 'hostelmate-hbook' ) );
+		View::link_button( View::page_url( Config::PAGE_OVERVIEW, array( 'step' => self::ROOMS ) ), __( 'Next: match rooms', 'hostelmate-sync-for-hbook' ) );
 		echo '</div>';
-		echo '<details><summary>' . esc_html__( 'Wrong property?', 'hostelmate-hbook' ) . '</summary>';
-		echo '<p>' . esc_html__( 'Disconnect, then connect again with the key of the right property.', 'hostelmate-hbook' ) . '</p>';
+		echo '<details><summary>' . esc_html__( 'Wrong property?', 'hostelmate-sync-for-hbook' ) . '</summary>';
+		echo '<p>' . esc_html__( 'Disconnect, then connect again with the key of the right property.', 'hostelmate-sync-for-hbook' ) . '</p>';
 		View::form_open( Config::ACTION_REMOVE_KEY );
 		echo '<input type="hidden" name="confirm" value="1">';
-		View::form_close( __( 'Disconnect', 'hostelmate-hbook' ), 'button-secondary' );
+		View::form_close( __( 'Disconnect', 'hostelmate-sync-for-hbook' ), 'button-secondary' );
 		echo '</details></div>';
 	}
 
 	/** The API key box and Connect button (setup step 1, and the Overview if the key was removed after going live). */
 	public static function key_form(): void {
 		View::form_open( Config::ACTION_CONNECT );
-		echo '<p><label for="hm-api-key"><strong>' . esc_html__( 'API key', 'hostelmate-hbook' ) . '</strong></label><br>';
+		echo '<p><label for="hm-api-key"><strong>' . esc_html__( 'API key', 'hostelmate-sync-for-hbook' ) . '</strong></label><br>';
 		echo '<input id="hm-api-key" name="api_key" type="password" class="regular-text code" autocomplete="off" spellcheck="false" required></p>';
-		View::form_close( __( 'Connect', 'hostelmate-hbook' ), 'button-hero' );
+		View::form_close( __( 'Connect', 'hostelmate-sync-for-hbook' ), 'button-hero' );
 	}
 
 	/** Step 2: the matching table. */
 	private static function rooms(): void {
 		echo '<div>';
-		echo '<h2>' . esc_html__( 'Match your rooms', 'hostelmate-hbook' ) . '</h2>';
-		echo '<p>' . esc_html__( 'On the left are the rooms and beds of your website. For each one, pick the same room or bed in HostelMate. We filled in our best guess from the names, so mostly you only need to check them.', 'hostelmate-hbook' ) . '</p>';
-		RoomsPage::matching( __( 'Save and continue', 'hostelmate-hbook' ) );
+		echo '<h2>' . esc_html__( 'Match your rooms', 'hostelmate-sync-for-hbook' ) . '</h2>';
+		echo '<p>' . esc_html__( 'On the left are the rooms and beds of your website. For each one, pick the same room or bed in HostelMate. We filled in our best guess from the names, so mostly you only need to check them.', 'hostelmate-sync-for-hbook' ) . '</p>';
+		RoomsPage::matching( __( 'Save and continue', 'hostelmate-sync-for-hbook' ) );
 		echo '</div>';
 	}
 
@@ -192,10 +192,10 @@ final class Setup {
 	private static function check( bool $fresh ): void {
 		$p = State::get( 'preview' );
 		echo '<div>';
-		echo '<h2>' . esc_html__( 'Check what will change', 'hostelmate-hbook' ) . '</h2>';
-		echo '<p>' . esc_html__( 'The plugin compares your website with HostelMate and shows what going live would change. Nothing is changed now.', 'hostelmate-hbook' ) . '</p>';
+		echo '<h2>' . esc_html__( 'Check what will change', 'hostelmate-sync-for-hbook' ) . '</h2>';
+		echo '<p>' . esc_html__( 'The plugin compares your website with HostelMate and shows what going live would change. Nothing is changed now.', 'hostelmate-sync-for-hbook' ) . '</p>';
 		View::form_open( Config::ACTION_CHECK_NOW );
-		View::form_close( $fresh ? __( 'Run the check again', 'hostelmate-hbook' ) : __( 'Run the check', 'hostelmate-hbook' ), $fresh ? 'button-secondary' : 'button-hero' );
+		View::form_close( $fresh ? __( 'Run the check again', 'hostelmate-sync-for-hbook' ) : __( 'Run the check', 'hostelmate-sync-for-hbook' ), $fresh ? 'button-secondary' : 'button-hero' );
 		// The last check failed: say why, here, even if an earlier result is still recent
 		// (otherwise the owner would read the earlier result as this check's).
 		$last   = State::get( 'last_run' );
@@ -205,42 +205,42 @@ final class Setup {
 			&& ! in_array( $last['code'], array( Messages::PREVIEW_READY, Messages::SYNC_NO_CHANGE, Messages::SYNC_APPLIED ), true );
 		if ( ! $fresh || ! is_array( $p ) || $failed ) {
 			if ( $failed ) {
-				echo '<div class="notice notice-error inline"><p><strong>' . esc_html__( 'The check stopped:', 'hostelmate-hbook' ) . '</strong> ' . esc_html( Messages::text( $last['code'] ) ) . '</p>';
+				echo '<div class="notice notice-error inline"><p><strong>' . esc_html__( 'The check stopped:', 'hostelmate-sync-for-hbook' ) . '</strong> ' . esc_html( Messages::text( $last['code'] ) ) . '</p>';
 				$property      = State::get( 'property' );
 				$hm            = is_array( $property ) ? strtoupper( (string) ( $property['currency'] ?? '' ) ) : '';
 				$currency_stop = in_array( $last['code'], array( Messages::SYNC_CURRENCY, Messages::FX_PAIR_CHANGED ), true );
 				if ( $currency_stop && '' !== $hm && Options::currency() === $hm ) {
 					/* translators: %s: currency code */
-					echo '<p>' . esc_html( sprintf( __( 'Both use %s now. Run the check again.', 'hostelmate-hbook' ), $hm ) ) . '</p></div>';
+					echo '<p>' . esc_html( sprintf( __( 'Both use %s now. Run the check again.', 'hostelmate-sync-for-hbook' ), $hm ) ) . '</p></div>';
 				} elseif ( $currency_stop && CurrencyView::needed() ) {
 					/* translators: 1: HBook currency, 2: HostelMate currency */
-					echo '<p>' . esc_html( sprintf( __( 'Your website\'s prices are in %1$s, and HostelMate\'s are in %2$s. Convert them below, or set the same currency in HostelMate\'s property settings (or in HBook) and run the check again.', 'hostelmate-hbook' ), Options::currency(), $hm ) ) . '</p></div>';
+					echo '<p>' . esc_html( sprintf( __( 'Your website\'s prices are in %1$s, and HostelMate\'s are in %2$s. Convert them below, or set the same currency in HostelMate\'s property settings (or in HBook) and run the check again.', 'hostelmate-sync-for-hbook' ), Options::currency(), $hm ) ) . '</p></div>';
 					CurrencyView::offer();
 				} elseif ( $currency_stop ) {
 					/* translators: 1: HBook currency, 2: HostelMate currency */
-					echo '<p>' . esc_html( sprintf( __( 'Your website\'s prices are in %1$s, and HostelMate\'s are in %2$s. Set the same currency in HostelMate\'s property settings (or in HBook), then run the check again.', 'hostelmate-hbook' ), '' !== Options::currency() ? Options::currency() : '?', is_array( $property ) ? strtoupper( (string) ( $property['currency'] ?? '?' ) ) : '?' ) ) . '</p></div>';
+					echo '<p>' . esc_html( sprintf( __( 'Your website\'s prices are in %1$s, and HostelMate\'s are in %2$s. Set the same currency in HostelMate\'s property settings (or in HBook), then run the check again.', 'hostelmate-sync-for-hbook' ), '' !== Options::currency() ? Options::currency() : '?', is_array( $property ) ? strtoupper( (string) ( $property['currency'] ?? '?' ) ) : '?' ) ) . '</p></div>';
 				} else {
-					echo '<p>' . esc_html__( 'When that\'s sorted, run the check again.', 'hostelmate-hbook' ) . '</p></div>';
+					echo '<p>' . esc_html__( 'When that\'s sorted, run the check again.', 'hostelmate-sync-for-hbook' ) . '</p></div>';
 				}
 			}
 			if ( ! $fresh || ! is_array( $p ) ) {
 				echo '</div>';
 				return;
 			}
-			echo '<h3>' . esc_html__( 'The check before that found:', 'hostelmate-hbook' ) . '</h3>';
+			echo '<h3>' . esc_html__( 'The check before that found:', 'hostelmate-sync-for-hbook' ) . '</h3>';
 		}
 		CurrencyView::rate_line();
 		OverviewPage::preview_summary( $p );
 		echo '<div>';
-		View::link_button( View::page_url( Config::PAGE_OVERVIEW, array( 'step' => self::LIVE ) ), __( 'Continue', 'hostelmate-hbook' ) );
+		View::link_button( View::page_url( Config::PAGE_OVERVIEW, array( 'step' => self::LIVE ) ), __( 'Continue', 'hostelmate-sync-for-hbook' ) );
 		echo '</div></div>';
 	}
 
 	/** Step 4: the checklist and the Go live button. */
 	private static function live(): void {
 		echo '<div>';
-		echo '<h2>' . esc_html__( 'Go live', 'hostelmate-hbook' ) . '</h2>';
-		echo '<p>' . esc_html__( 'From now on your website takes its prices and free beds from HostelMate every 5 minutes, and sends its bookings to HostelMate. You can pause at any time.', 'hostelmate-hbook' ) . '</p>';
+		echo '<h2>' . esc_html__( 'Go live', 'hostelmate-sync-for-hbook' ) . '</h2>';
+		echo '<p>' . esc_html__( 'From now on your website takes its prices and free beds from HostelMate every 5 minutes, and sends its bookings to HostelMate. You can pause at any time.', 'hostelmate-sync-for-hbook' ) . '</p>';
 		$property = State::get( 'property' );
 		OverviewPage::matched_line( is_array( $property ) ? $property : null );
 		$items    = GoLive::checklist();
@@ -248,22 +248,22 @@ final class Setup {
 		$warnings = array_filter( $items, static fn( array $i ): bool => ! $i['required'] && ! $i['ok'] );
 		echo '<ul>';
 		foreach ( $items as $item ) {
-			$prefix = $item['ok'] ? '' : ( $item['required'] ? __( 'Missing:', 'hostelmate-hbook' ) . ' ' : __( 'Not yet:', 'hostelmate-hbook' ) . ' ' );
+			$prefix = $item['ok'] ? '' : ( $item['required'] ? __( 'Missing:', 'hostelmate-sync-for-hbook' ) . ' ' : __( 'Not yet:', 'hostelmate-sync-for-hbook' ) . ' ' );
 			echo '<li>' . ( $item['ok'] ? '&#10003; ' : ( $item['required'] ? '&#10007; ' : '&#9888; ' ) ) . esc_html( $prefix . $item['text'] ) . '</li>';
 		}
 		echo '</ul>';
 		OverviewPage::bookings_to_send();
 		if ( array() !== $required ) {
-			View::notice( 'error', __( 'Match at least one room in step 2 first. Without a matched room the plugin has nothing to keep in step.', 'hostelmate-hbook' ) );
+			View::notice( 'error', __( 'Match at least one room in step 2 first. Without a matched room the plugin has nothing to keep in step.', 'hostelmate-sync-for-hbook' ) );
 			echo '</div>';
 			return;
 		}
 		View::form_open( Config::ACTION_GO_LIVE );
 		if ( array() !== $warnings ) {
-			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Some lines above have a warning. You can fix them first (step 3 lists the details), or go live anyway.', 'hostelmate-hbook' ) . '</p>';
-			echo '<p><label><input name="accept_warnings" type="checkbox" value="1" required> ' . esc_html__( 'I\'ve read the warnings and want to go live anyway.', 'hostelmate-hbook' ) . '</label></p></div>';
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Some lines above have a warning. You can fix them first (step 3 lists the details), or go live anyway.', 'hostelmate-sync-for-hbook' ) . '</p>';
+			echo '<p><label><input name="accept_warnings" type="checkbox" value="1" required> ' . esc_html__( 'I\'ve read the warnings and want to go live anyway.', 'hostelmate-sync-for-hbook' ) . '</label></p></div>';
 		}
-		View::form_close( __( 'Go live', 'hostelmate-hbook' ), 'button-hero' );
+		View::form_close( __( 'Go live', 'hostelmate-sync-for-hbook' ), 'button-hero' );
 		echo '</div>';
 	}
 }

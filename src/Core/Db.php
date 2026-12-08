@@ -30,20 +30,89 @@ final class Db {
 		return $wpdb->prefix . $name;
 	}
 
-	/** Creates or updates the plugin's tables, then records the version. */
-	public static function install(): void {
+	/**
+	 * Creates or updates the plugin's tables. dbDelta() doesn't report a refused CREATE or ALTER,
+	 * so every table and column of schema() is checked afterwards, and the version is recorded only
+	 * when all are there: otherwise maybe_upgrade() tries again. Database errors still go to the PHP
+	 * error log, but are never printed into the page: activation must print nothing.
+	 *
+	 * @return bool True when every table and column exists.
+	 */
+	public static function install(): bool {
+		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php'; // @phpstan-ignore requireOnce.fileNotFound (WordPress core file)
-		dbDelta( self::schema() );
+		$shown = $wpdb->hide_errors();
+		try {
+			dbDelta( self::schema() );
+			$missing = self::missing();
+		} finally {
+			$wpdb->show_errors( $shown );
+		}
+		if ( array() !== $missing ) {
+			return false;
+		}
 		State::set( 'db_version', Config::DB_VERSION );
+		return true;
 	}
 
-	/** Runs install() once after an update that raised Config::DB_VERSION. */
+	/** True when this version's tables were created and checked. */
+	public static function ready(): bool {
+		return (int) State::get( 'db_version', 0 ) >= Config::DB_VERSION;
+	}
+
+	/**
+	 * Runs install() after an update that raised Config::DB_VERSION, and again after a failed
+	 * install: at most once every Config::DB_RETRY_EVERY seconds, so a database that refuses
+	 * isn't asked on every page load.
+	 */
 	public static function maybe_upgrade(): void {
-		if ( (int) State::get( 'db_version', 0 ) >= Config::DB_VERSION ) {
+		// abs(): a clock that was set back must not stop the retries.
+		if ( self::ready() || abs( time() - (int) State::get( 'db_install_tried_at', 0 ) ) < Config::DB_RETRY_EVERY ) {
 			return;
 		}
-		self::install();
-		Log::write( Config::LOG_LEVEL_INFO, Messages::DB_UPGRADED );
+		State::set( 'db_install_tried_at', time() );
+		if ( self::install() ) {
+			Log::write( Config::LOG_LEVEL_INFO, Messages::DB_UPGRADED );
+		}
+	}
+
+	/**
+	 * What schema() declares that the database doesn't have: "table" or "table.column".
+	 *
+	 * @return list<string>
+	 */
+	private static function missing(): array {
+		global $wpdb;
+		$missing = array();
+		foreach ( self::columns() as $table => $columns ) {
+			$found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- checks the plugin's own tables, uncached on purpose.
+			// Case ignored: MySQL on Windows and macOS may keep table names in lower case.
+			if ( ! is_string( $found ) || 0 !== strcasecmp( $found, $table ) ) {
+				$missing[] = $table;
+				continue;
+			}
+			$have = $wpdb->get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', $found ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- same.
+			foreach ( array_diff( $columns, array_map( 'strtolower', array_map( 'strval', (array) $have ) ) ) as $column ) {
+				$missing[] = $table . '.' . $column;
+			}
+		}
+		return $missing;
+	}
+
+	/**
+	 * Each table of schema() with the columns it declares. Read from schema() itself, so the check
+	 * after dbDelta() always matches what dbDelta() was asked to do.
+	 *
+	 * @return array<string, list<string>>
+	 */
+	private static function columns(): array {
+		preg_match_all( '/^CREATE TABLE (\S+) \((.+?)^\)/ms', self::schema(), $tables, PREG_SET_ORDER );
+		$columns = array();
+		foreach ( $tables as $table ) {
+			preg_match_all( '/^  ([a-z0-9_]+) /m', $table[2], $names ); // Column lines; key lines start in capitals.
+			$columns[ $table[1] ] = $names[1];
+		}
+		return $columns;
 	}
 
 	/** Drops the plugin's own tables (uninstall only). */

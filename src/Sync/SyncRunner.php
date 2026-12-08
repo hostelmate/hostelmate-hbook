@@ -623,7 +623,7 @@ final class SyncRunner {
 		$property = State::get( 'property' );
 		$zone     = is_array( $property ) ? (string) ( $property['timezone'] ?? '' ) : '';
 		/* translators: 1: HostelMate's time zone, 2: WordPress's time zone */
-		$ref = sprintf( __( 'HostelMate: %1$s · WordPress: %2$s', 'hostelmate-hbook' ), '' === $zone ? __( 'not set, so UTC', 'hostelmate-hbook' ) : $zone, wp_timezone_string() );
+		$ref = sprintf( __( 'HostelMate: %1$s · WordPress: %2$s', 'hostelmate-sync-for-hbook' ), '' === $zone ? __( 'not set, so UTC', 'hostelmate-sync-for-hbook' ) : $zone, wp_timezone_string() );
 		foreach ( Alerts::list() as $alert ) {
 			if ( Messages::SYNC_TIMEZONE === $alert['code'] && $alert['ref'] !== $ref ) {
 				Alerts::resolve( Messages::SYNC_TIMEZONE, $alert['ref'] );
